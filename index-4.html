@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flying Finch</title>
+<style>
+:root{--bg:#0b1220;--fg:#eef2f7;--muted:#8b97ab;--line:#1d2940;--r:16px;--field:#131d31;--btn:#7aa2ff;--btnt:#0b1220;--sbg:#131d31;--sic:#7aa2ff;--ac:#7aa2ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font,"Helvetica Neue",Arial,sans-serif);line-height:1.6}
+a{color:inherit;text-decoration:none}img{display:block}
+.player{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#222}
+.player video{width:100%;height:100%;object-fit:cover;display:block}
+#pp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;border:1px solid #fff;background:rgba(0,0,0,.45);color:#fff;font-size:26px;padding:0;cursor:pointer}
+.player.playing #pp{top:auto;left:auto;right:20px;bottom:20px;transform:none;width:48px;height:48px;font-size:16px}
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.map iframe{width:100%;height:520px;border:0;display:block;border-radius:var(--r)}
+.map p{margin-top:18px;font-size:14px;letter-spacing:.08em;color:var(--muted)}
+.map p b,.mail b{color:var(--fg);font-weight:600}
+.form{display:grid;gap:22px}
+.form input,.form textarea{width:100%;background:var(--field);border:0;color:var(--fg);font:inherit;font-size:15px;padding:13px 16px;outline:none;border-radius:var(--r)}
+.form ::placeholder{color:var(--muted)}
+.form textarea{resize:vertical}
+.send{justify-self:start;background:var(--btn);color:var(--btnt);border:0;padding:15px 70px;font-size:13px;letter-spacing:.25em;cursor:pointer;border-radius:var(--r)}
+.mail{margin-top:30px;font-size:15px;letter-spacing:.08em;color:var(--muted)}
+.social{display:flex;gap:22px;margin-top:30px;flex-wrap:wrap}
+.social a{width:50px;height:50px;border-radius:50%;background:var(--sbg);display:flex;align-items:center;justify-content:center}
+.social svg{width:22px;height:22px;fill:var(--sic)}
+@media(max-width:900px){.contact{grid-template-columns:1fr}.map iframe{height:340px}}
+
+header{text-align:center;padding:34px 5vw 0}
+.brand{font-size:26px;font-weight:700;letter-spacing:.3em}
+header nav{margin-top:18px;display:flex;justify-content:center;gap:10px 34px;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid var(--line)}
+header nav a{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}header nav a:hover{color:var(--ac)}
+section{padding:100px 6vw;text-align:center;scroll-margin-top:20px}
+h2{font-size:clamp(28px,3.4vw,44px);font-weight:300;letter-spacing:.2em;text-transform:uppercase;margin-bottom:14px}
+h2::after{content:"";display:block;width:50px;height:2px;background:var(--ac);margin:18px auto 50px}
+.hero{position:relative;height:70vh;margin:30px 5vw 0;border-radius:24px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(rgba(11,18,32,.55),rgba(11,18,32,.75)),url(https://images.unsplash.com/photo-1634129675882-aa81bcb4c74f?auto=format&fit=crop&w=1920&q=70) center/cover}
+.hero h1{font-size:clamp(46px,9vw,120px);font-weight:300;letter-spacing:.2em;text-transform:uppercase}
+.hero p{letter-spacing:.4em;text-transform:uppercase;font-size:13px;color:var(--muted);margin-top:14px}
+.about p{max-width:720px;margin:0 auto 18px;font-size:clamp(17px,1.6vw,22px);color:#c6cfdd;font-weight:300}.about p b{color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);max-width:900px;margin:60px auto}
+.stats div{border-left:1px solid var(--line)}.stats div:first-child{border:0}
+.stats b{display:block;font-size:clamp(38px,5vw,64px);font-weight:300;color:var(--ac);line-height:1.1}.stats span{font-size:12px;letter-spacing:.25em;color:var(--muted)}
+.aimg{width:100%;max-width:1150px;height:420px;object-fit:cover;margin:0 auto;border-radius:24px}
+.cs{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;max-width:1150px;margin:0 auto}
+.sv img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;filter:grayscale(1);border:2px solid var(--line)}
+.sv span{display:block;margin-top:18px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.cp{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;max-width:1150px;margin:0 auto;align-items:start}
+.pf:nth-child(2){margin-top:60px}
+.pf img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:20px}
+.more{display:block;margin-top:70px;font-size:13px;letter-spacing:.25em;color:var(--ac)}
+.player,.contact{max-width:1150px;margin-left:auto;margin-right:auto}
+.contact{text-align:left}
+footer{padding:30px;text-align:center;border-top:1px solid var(--line);font-size:13px;color:var(--muted);letter-spacing:.1em}
+@media(max-width:900px){.cs{grid-template-columns:1fr 1fr}.cp{grid-template-columns:1fr}.pf:nth-child(2){margin:0}.stats{grid-template-columns:1fr 1fr;gap:30px}.stats div{border:0}.hero{height:55vh}}
+
+</style></head><body>
+<header><div class="brand">FLYING FINCH</div><nav><a href="#home">Home</a><a href="#about">About Us</a><a href="#services">Services</a><a href="#portfolio">Portfolio</a><a href="#why">Why We Differ</a><a href="#contact">Contact Us</a></nav></header>
+<div class="hero" id="home"><div><h1>Flying Finch</h1><p>Where imagination takes flight</p></div></div>
+<section id="about" class="about"><h2>Who we are</h2><p>At <b>Flying Finch</b>, creativity isn't a choice, it's our foundation. A small team of visual artists bound by a shared passion for storytelling.</p><p>From pre-production to final pixel, we deliver seamless artistry on a global scale.</p><div class="stats"><div><b>15+</b><span>YEARS</span></div><div><b>25+</b><span>PROJECTS</span></div><div><b>50+</b><span>TALENTS</span></div><div><b>100+</b><span>CLIENTS</span></div></div><img class="aimg" src="https://images.unsplash.com/photo-1785228795553-658f06be9df7?auto=format&fit=crop&w=1600&q=70" alt=""></section>
+<section id="services"><h2>Services</h2><div class="cs"><div class="sv"><img src="https://images.unsplash.com/photo-1737644467636-6b0053476bb2?auto=format&fit=crop&w=900&q=70" alt="Roto-Keying" loading="lazy"><span>Roto-Keying</span></div><div class="sv"><img src="https://images.unsplash.com/photo-1429292394373-ddbcc6bb7468?auto=format&fit=crop&w=900&q=70" alt="Paint &amp; Prep" loading="lazy"><span>Paint &amp; Prep</span></div><div class="sv"><img src="https://images.unsplash.com/photo-1583144584182-1717fab24b1e?auto=format&fit=crop&w=900&q=70" alt="Camera-Tracking" loading="lazy"><span>Camera-Tracking</span></div><div class="sv"><img src="https://images.unsplash.com/photo-1675726205553-4e348f24da2c?auto=format&fit=crop&w=900&q=70" alt="Roto-Animation" loading="lazy"><span>Roto-Animation</span></div></div></section>
+<section id="portfolio"><h2>Portfolio</h2><div class="cp"><a class="pf" href="#"><img src="https://images.unsplash.com/photo-1622737133809-d95047b9e673?auto=format&fit=crop&w=900&q=70" alt="Project 1" loading="lazy"></a><a class="pf" href="#"><img src="https://images.unsplash.com/photo-1476370648495-3533f64427a2?auto=format&fit=crop&w=900&q=70" alt="Project 2" loading="lazy"></a><a class="pf" href="#"><img src="https://images.unsplash.com/photo-1689587429072-1f6a7b31d5fd?auto=format&fit=crop&w=900&q=70" alt="Project 3" loading="lazy"></a></div><a class="more" href="#">VIEW MORE &#9654;</a></section>
+<section id="why"><h2>Why we differ</h2><div class="player"><video id="vid" playsinline preload="metadata" poster="https://images.unsplash.com/photo-1634129675882-aa81bcb4c74f?auto=format&fit=crop&w=1800&q=70">
+<source src="why-we-differ.mp4" type="video/mp4">
+<source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
+</video><button id="pp" type="button" aria-label="Play">&#9654;</button></div></section>
+<section id="contact"><h2>Reach out to us</h2><div class="contact"><div class="map"><iframe src="https://www.google.com/maps?q=Chennai,+Tamil+Nadu&amp;output=embed" loading="lazy" title="Map"></iframe>
+<p><b>Reach us:</b> Address line, City, State, 000000</p></div><div><form class="form" onsubmit="return false">
+  <input type="text" placeholder="Name">
+  <input type="email" placeholder="Email Address">
+  <input type="tel" placeholder="Mobile Number">
+  <textarea rows="5" placeholder="Message"></textarea>
+  <button class="send" type="submit">SUBMIT</button>
+</form>
+<p class="mail"><b>Mail us:</b> info@example.com</p>
+<div class="social"><a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8V6.5c0-.7.3-1 1-1h2V2h-3c-3 0-4.5 1.8-4.5 4.5V8H7v3.5h2.5V22H14V11.5h2.7L17 8z"/></svg></a>
+<a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5zm0 2a3 3 0 00-3 3v10a3 3 0 003 3h10a3 3 0 003-3V7a3 3 0 00-3-3zm5 3a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6zm5.5-3.2a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z"/></svg></a>
+<a href="#" aria-label="X"><svg viewBox="0 0 24 24"><path d="M17.8 3h3l-6.6 7.5L22 21h-6l-4.7-6.2L5.9 21h-3l7-8L2 3h6.2l4.3 5.7zm-1 16.2h1.7L7.3 4.7H5.5z"/></svg></a>
+<a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 00-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 002.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 001.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 001.8-1.8C22 15.2 22 12 22 12s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg></a>
+<a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M4.5 3a2 2 0 110 4 2 2 0 010-4zM3 9h3v12H3zm6 0h2.9v1.7c.5-.9 1.7-2 3.6-2C19 8.7 20 11 20 14v7h-3v-6.3c0-1.5-.4-2.7-1.9-2.7-1.7 0-2.1 1.3-2.1 2.8V21H9z"/></svg></a></div></div></div></section>
+<footer>Flying Finch © 2026. All Rights Reserved.</footer>
+<script>
+var v=document.getElementById('vid'),b=document.getElementById('pp'),w=v.parentNode;
+b.onclick=function(){v.paused?v.play():v.pause()};
+v.onplay=function(){w.classList.add('playing');b.innerHTML='&#10074;&#10074;';b.setAttribute('aria-label','Pause')};
+v.onpause=function(){w.classList.remove('playing');b.innerHTML='&#9654;';b.setAttribute('aria-label','Play')};
+</script>
+</body></html>

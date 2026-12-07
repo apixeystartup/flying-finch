@@ -1,33 +1,214 @@
-<!doctype html>
-<html lang="en" class="scroll-smooth dark">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Flying Finch — VFX &amp; AI Filmmaking Studio</title>
-    <meta
-      name="description"
-      content="Dark editorial VFX and AI filmmaking studio showcase featuring artist-led rotoscoping, paint &amp; prep, camera tracking, and compositing."
-    />
-    <meta property="og:title" content="Flying Finch — VFX &amp; AI Filmmaking Studio" />
-    <meta
-      property="og:description"
-      content="Dark editorial VFX and AI filmmaking studio showcase featuring artist-led rotoscoping, paint &amp; prep, camera tracking, and compositing."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
-      rel="stylesheet"
-    />
-  </head>
-  <body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flying Finch</title>
+<style>
+  :root{
+    --bg:#0e0e0e;
+    --fg:#ffffff;
+    --muted:#8d8d8d;
+    --line:#2a2a2a;
+    --box:#171717;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--fg);font-family:"Helvetica Neue",Arial,sans-serif;line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  section{position:relative;padding:120px 8vw 120px 13vw}
+
+  /* vertical pill label on the left of each section */
+  .label{position:absolute;left:3vw;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;background:#161616;border-radius:30px;padding:26px 12px;font-size:14px;font-weight:400;letter-spacing:.25em;color:var(--muted);z-index:2}
+
+  /* nav: sits on the hero image; becomes a hamburger once scrolled */
+  nav{position:fixed;top:32px;right:4vw;z-index:20;text-align:right}
+  nav ul{list-style:none}
+  nav li{margin-bottom:10px}
+  nav a{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:#cfcfcf}
+  nav a:hover{color:var(--fg)}
+  #burger{display:none;width:44px;height:44px;background:var(--bg);border:1px solid var(--line);border-radius:50%;cursor:pointer;padding:0;margin-left:auto;position:relative}
+  #burger span,#burger span::before,#burger span::after{position:absolute;left:12px;width:18px;height:2px;background:var(--fg);content:""}
+  #burger span{top:20px}
+  #burger span::before{left:0;top:-6px}
+  #burger span::after{left:0;top:6px}
+  nav.scrolled #burger{display:block}
+  nav.scrolled ul{display:none}
+  nav.scrolled.open ul{display:block;margin-top:10px;background:var(--bg);border:1px solid var(--line);padding:22px 26px 12px}
+
+  /* home */
+  #home{min-height:100vh;display:flex;align-items:center;padding-left:8vw;background:linear-gradient(rgba(14,14,14,.45),rgba(14,14,14,.75)),url('https://images.unsplash.com/photo-1634129675882-aa81bcb4c74f?auto=format&fit=crop&w=1920&q=70') center/cover}
+  .logo{writing-mode:vertical-rl;transform:rotate(180deg);font-size:clamp(44px,8vw,110px);font-weight:700;letter-spacing:.08em;line-height:1}
+  .logo small{display:block;font-size:.15em;font-weight:400;letter-spacing:.6em;color:#cfcfcf;margin-right:1.4em;text-transform:uppercase}
+
+  /* about */
+  #about{min-height:92vh;display:flex;align-items:center;background:linear-gradient(90deg,var(--bg) 30%,rgba(14,14,14,.55) 60%,rgba(14,14,14,0) 100%),url('https://images.unsplash.com/photo-1785228795553-658f06be9df7?auto=format&fit=crop&w=1800&q=70') right center/cover}
+  .about{max-width:680px}
+  .about p{font-size:clamp(16px,1.4vw,20px);letter-spacing:.06em;color:#bdbdbd;margin-bottom:20px}
+  .about p b{color:var(--fg);font-weight:400}
+  .stats{display:flex;gap:56px;margin-top:70px;flex-wrap:wrap}
+  .stats b{display:block;font-size:clamp(40px,4.5vw,64px);font-weight:300;line-height:1.1}
+  .stats span{font-size:15px;letter-spacing:.1em;color:#bdbdbd}
+
+  /* services + portfolio cards */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;max-width:1150px;margin:0 auto}
+  .cards.four{grid-template-columns:repeat(4,1fr);gap:28px}
+  .card{display:block;text-align:center}
+  .card .pic{aspect-ratio:3/4;border-radius:38px;overflow:hidden;background:var(--box)}
+  .card img{width:100%;height:100%;object-fit:cover;display:block}
+  .card.bw img{filter:grayscale(1)}
+  .card span{display:block;margin-top:18px;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .more{display:block;max-width:1150px;margin:40px auto 0;text-align:right;font-size:15px;letter-spacing:.12em;color:var(--muted)}
+
+  /* why */
+  .player{position:relative;aspect-ratio:16/9;max-width:1150px;margin:0 auto;border-radius:38px;overflow:hidden;background:var(--box)}
+  .player video{width:100%;height:100%;object-fit:cover;display:block}
+  #pp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;border:1px solid var(--fg);background:rgba(14,14,14,.4);color:var(--fg);font-size:26px;padding:0;cursor:pointer}
+  .player.playing #pp{top:auto;left:auto;right:20px;bottom:20px;transform:none;width:48px;height:48px;font-size:16px}
+
+  /* contact / footer */
+  .brand{max-width:1150px;margin:0 auto 36px;font-size:30px;font-weight:700;letter-spacing:.1em}
+  .brand small{display:block;font-size:9px;font-weight:400;letter-spacing:.9em;color:var(--muted)}
+  .contact{display:grid;grid-template-columns:1fr 1fr;gap:40px;max-width:1150px;margin:0 auto}
+  .map iframe{width:100%;height:520px;border:0;display:block}
+  .map p{margin-top:20px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
+  .map p b,.mail b{color:#cfcfcf;font-weight:600}
+  form{display:grid;gap:24px}
+  input,textarea{width:100%;background:#1c1c1c;border:0;color:var(--fg);font:inherit;font-size:15px;padding:13px 16px;outline:none}
+  input::placeholder,textarea::placeholder{color:#9a9a9a}
+  input:focus,textarea:focus{background:#222}
+  textarea{resize:vertical}
+  button.send{justify-self:start;background:var(--fg);color:var(--bg);border:0;padding:15px 80px;font-size:13px;letter-spacing:.25em;cursor:pointer}
+  .mail{margin-top:36px;font-size:15px;letter-spacing:.1em;color:var(--muted)}
+  .social{display:flex;gap:30px;margin-top:36px}
+  .social a{width:52px;height:52px;border-radius:50%;background:#2a2a2a;display:flex;align-items:center;justify-content:center}
+  .social svg{width:24px;height:24px;fill:#0e0e0e}
+  footer{padding:36px 8vw;text-align:center;font-size:15px;color:var(--muted);letter-spacing:.1em}
+
+  @media(max-width:900px){
+    section{padding:80px 6vw}
+    .label{position:static;transform:none;writing-mode:horizontal-tb;display:inline-block;padding:10px 22px;margin-bottom:40px}
+    #home{padding-left:6vw}
+    #about{background:linear-gradient(rgba(14,14,14,.8),rgba(14,14,14,.8)),url('https://images.unsplash.com/photo-1785228795553-658f06be9df7?auto=format&fit=crop&w=1000&q=70') center/cover;display:block}
+    .stats{gap:32px}
+    .cards,.cards.four{grid-template-columns:1fr 1fr;max-width:640px;gap:20px}
+    .contact{grid-template-columns:1fr;gap:48px}
+    .map iframe{height:340px}
+  }
+  @media(max-width:520px){.cards,.cards.four{grid-template-columns:1fr;max-width:340px}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <button id="burger" type="button" aria-label="Menu"><span></span></button>
+  <ul>
+    <li><a href="#home">Home</a></li>
+    <li><a href="#about">About Us</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#why">Why We Differ</a></li>
+    <li><a href="#contact">Contact Us</a></li>
+  </ul>
+</nav>
+
+<section id="home">
+  <div class="logo">FLYING FINCH<small>Where imagination takes flight</small></div>
+</section>
+
+<section id="about">
+  <h2 class="label">WHO WE ARE</h2>
+  <div class="about">
+    <p>At <b>Flying Finch</b>, creativity isn't a choice, it's our foundation. A small team of visual artists bound by a shared passion for storytelling.</p>
+    <p>From pre-production to final pixel, we deliver seamless artistry on a global scale.</p>
+    <div class="stats">
+      <div><b>15+</b><span>YEARS</span></div>
+      <div><b>25+</b><span>PROJECTS</span></div>
+      <div><b>50+</b><span>TALENTS</span></div>
+      <div><b>100+</b><span>CLIENTS</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <h2 class="label">SERVICES</h2>
+  <div class="cards four">
+    <div class="card bw"><div class="pic"><img src="https://images.unsplash.com/photo-1737644467636-6b0053476bb2?auto=format&fit=crop&w=900&q=70" alt="Roto-Keying" loading="lazy"></div><span>Roto-Keying</span></div>
+    <div class="card bw"><div class="pic"><img src="https://images.unsplash.com/photo-1429292394373-ddbcc6bb7468?auto=format&fit=crop&w=900&q=70" alt="Paint &amp; Prep" loading="lazy"></div><span>Paint &amp; Prep</span></div>
+    <div class="card bw"><div class="pic"><img src="https://images.unsplash.com/photo-1583144584182-1717fab24b1e?auto=format&fit=crop&w=900&q=70" alt="Camera-Tracking" loading="lazy"></div><span>Camera-Tracking</span></div>
+    <div class="card bw"><div class="pic"><img src="https://images.unsplash.com/photo-1675726205553-4e348f24da2c?auto=format&fit=crop&w=900&q=70" alt="Roto-Animation" loading="lazy"></div><span>Roto-Animation</span></div>
+  </div>
+</section>
+
+<section id="portfolio">
+  <h2 class="label">PORTFOLIO</h2>
+  <div class="cards">
+    <a class="card" href="#"><div class="pic"><img src="https://images.unsplash.com/photo-1622737133809-d95047b9e673?auto=format&fit=crop&w=900&q=70" alt="Project 1" loading="lazy"></div></a>
+    <a class="card" href="#"><div class="pic"><img src="https://images.unsplash.com/photo-1476370648495-3533f64427a2?auto=format&fit=crop&w=900&q=70" alt="Project 2" loading="lazy"></div></a>
+    <a class="card" href="#"><div class="pic"><img src="https://images.unsplash.com/photo-1689587429072-1f6a7b31d5fd?auto=format&fit=crop&w=900&q=70" alt="Project 3" loading="lazy"></div></a>
+  </div>
+  <a class="more" href="#">VIEW MORE &#9654;</a>
+</section>
+
+<section id="why">
+  <h2 class="label">WHY WE DIFFER</h2>
+  <div class="player">
+    <video id="vid" playsinline preload="metadata" poster="https://images.unsplash.com/photo-1634129675882-aa81bcb4c74f?auto=format&fit=crop&w=1800&q=70">
+      <source src="why-we-differ.mp4" type="video/mp4">
+      <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
+    </video>
+    <button id="pp" type="button" aria-label="Play">&#9654;</button>
+  </div>
+</section>
+
+<section id="contact">
+  <h2 class="label">REACH OUT TO US</h2>
+  <div class="brand">FLYING FINCH<small>TAGLINE HERE</small></div>
+  <div class="contact">
+    <div class="map">
+      <iframe src="https://www.google.com/maps?q=Chennai,+Tamil+Nadu&output=embed" loading="lazy" title="Map"></iframe>
+      <p><b>Reach us:</b> Address line, City, State, 000000</p>
+    </div>
+    <div>
+      <form onsubmit="return false">
+        <input type="text" placeholder="Name">
+        <input type="email" placeholder="Email Address">
+        <input type="tel" placeholder="Mobile Number">
+        <textarea rows="5" placeholder="Message"></textarea>
+        <button class="send" type="submit">SUBMIT</button>
+      </form>
+      <p class="mail"><b>Mail us:</b> info@example.com</p>
+      <div class="social">
+        <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8V6.5c0-.7.3-1 1-1h2V2h-3c-3 0-4.5 1.8-4.5 4.5V8H7v3.5h2.5V22H14V11.5h2.7L17 8z"/></svg></a>
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5zm0 2a3 3 0 00-3 3v10a3 3 0 003 3h10a3 3 0 003-3V7a3 3 0 00-3-3zm5 3a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6zm5.5-3.2a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z"/></svg></a>
+        <a href="#" aria-label="X"><svg viewBox="0 0 24 24"><path d="M17.8 3h3l-6.6 7.5L22 21h-6l-4.7-6.2L5.9 21h-3l7-8L2 3h6.2l4.3 5.7zm-1 16.2h1.7L7.3 4.7H5.5z"/></svg></a>
+        <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 00-1.8-1.8C18.2 5 12 5 12 5s-6.200 0-7.800.4A2.500 2.500 0 002.400 7.200C2 8.800 2 12 2 12s0 3.200.4 4.800a2.500 2.500 0 001.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.500 2.500 0 001.800-1.800C22 15.200 22 12 22 12s0-3.200-.4-4.800zM10 15V9l5.200 3z"/></svg></a>
+        <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M4.500 3a2 2 0 110 4 2 2 0 010-4zM3 9h3v12H3zm6 0h2.900v1.700c.5-.9 1.700-2 3.600-2C19 8.700 20 11 20 14v7h-3v-6.300c0-1.500-.4-2.700-1.900-2.700-1.700 0-2.100 1.300-2.100 2.800V21H9z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>Flying Finch © 2026. All Rights Reserved.</footer>
+
+<script>
+  // video play / pause
+  var v=document.getElementById('vid'),b=document.getElementById('pp'),w=v.parentNode;
+  b.onclick=function(){v.paused?v.play():v.pause()};
+  v.onplay=function(){w.classList.add('playing');b.innerHTML='&#10074;&#10074;';b.setAttribute('aria-label','Pause')};
+  v.onpause=function(){w.classList.remove('playing');b.innerHTML='&#9654;';b.setAttribute('aria-label','Play')};
+
+  // menu: links on the hero; hamburger after scrolling; scrolling again closes it
+  var nav=document.getElementById('nav');
+  document.getElementById('burger').onclick=function(){nav.classList.toggle('open')};
+  nav.querySelectorAll('a').forEach(function(a){a.onclick=function(){nav.classList.remove('open')}});
+  var last=window.scrollY;
+  function onScroll(){
+    nav.classList.toggle('scrolled',window.scrollY>60);
+    if(window.scrollY<=60||Math.abs(window.scrollY-last)>10)nav.classList.remove('open');
+    last=window.scrollY;
+  }
+  window.addEventListener('scroll',onScroll);
+  onScroll();
+</script>
+</body>
 </html>

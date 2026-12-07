@@ -1,6 +1,0 @@
-{
-  "name": "Flying Finch — VFX & AI Filmmaking Studio",
-  "description": "Dark editorial VFX and AI filmmaking studio showcase featuring artist-led rotoscoping, paint & prep, camera tracking, and compositing.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
